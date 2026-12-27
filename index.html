@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<title>Свяжу бота и сайт, shedy000</title>
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shedy000.github.io/">
+<meta property="og:title" content="Свяжу бота и сайт, shedy000">
+<meta property="og:description" content="Разработка Telegram-ботов, сайтов и личных кабинетов для бизнеса: запись, магазин, оплата, заявки. Работающие примеры и сроки.">
+<meta property="og:image" content="https://shedy000.github.io/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<link rel="canonical" href="https://shedy000.github.io/">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Разработка Telegram-ботов, сайтов и личных кабинетов для бизнеса: запись, магазин, оплата, заявки. Работающие примеры и сроки.">
+<meta name="theme-color" content="#0b0b0c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0b0c'/%3E%3Cpath d='M9 7l7 9 7-9M9 16l7 9 7-9' fill='none' stroke='%23c8f560' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preload" as="font" type="font/woff2" href="robot/fonts/geologica-cyrillic.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="robot/fonts/golos-cyrillic.woff2" crossorigin>
+<link rel="modulepreload" href="robot/vendor/three.module.min.js">
+<script type="importmap">{"imports":{"three":"./robot/vendor/three.module.min.js"}}</script>
+<link rel="modulepreload" href="robot/stage.js">
+<link rel="modulepreload" href="robot/bot/knitworld.js">
+<link rel="modulepreload" href="robot/bot/robot.js">
+<link rel="modulepreload" href="robot/bot/motion.js">
+<link rel="modulepreload" href="robot/bot/figure.js">
+<link rel="modulepreload" href="robot/bot/rope.js">
+<link rel="modulepreload" href="robot/bot/props.js">
+<link rel="modulepreload" href="robot/bot/mini.js">
+<link rel="modulepreload" href="robot/bot/yarn-shaders.js">
+<link rel="modulepreload" href="robot/bot/yarn-tex.js">
+<link rel="modulepreload" href="robot/bot/knit-data.js">
+<link rel="modulepreload" href="robot/scenes/hero.js">
+<link rel="modulepreload" href="robot/cloth/cloth.js">
+<link rel="modulepreload" href="robot/cloth/shaders.js">
+<link rel="modulepreload" href="robot/cloth/glyphs.js">
+<link rel="modulepreload" href="robot/cloth/knit-data.js">
+<script>
+// gl: there will be knitted scenes, their places are kept. knit: the cloth lies over the demo bot. Both go away if anything fails. low: the window is too low for the cloth right now
+try{const g=document.createElement('canvas').getContext('webgl2',{failIfMajorPerformanceCaveat:true});if(g){g.getExtension('WEBGL_lose_context')?.loseContext();document.documentElement.classList.add('gl');document.documentElement.classList.add(innerHeight>=520?'knit':'low')}}catch{}
+</script>
+<link rel="preload" as="image" href="robot/img/cloth-wide.webp" media="(min-aspect-ratio:1/1)">
+<link rel="preload" as="image" href="robot/img/cloth-phone.webp" media="(max-aspect-ratio:999/1000)">
+<link rel="stylesheet" href="robot/style.css"></head><body>
+<div id="bar" inert><a class="logo" href="#hero">shedy000 <span>боты и сайты</span></a><a class="btn" data-tg target="_blank" rel="noopener">Написать в Telegram</a></div>
+<main>
+<div id="hero" data-pin="hero" data-span=".84"><div id="stage">
+  <header><a class="logo" href="#hero">shedy000 <span>боты и сайты</span></a><nav><a href="#services">Услуги</a><a href="#works">Работы</a><a href="#process">Как работаю</a><a href="#contact">Контакт</a></nav></header>
+  <div id="cloth" tabindex="-1">
+    <div id="still" aria-hidden="true"></div>
+    <div id="under">
+      <div class="say"><h2>Попробуйте бота сами</h2><p>Справа чат клиента: запишитесь или купите кофе. По нитке сюда придёт сообщение, которое получите вы.</p></div>
+      <div class="owner" aria-live="polite"><b>Сообщение владельцу</b><span id="owner"></span></div>
+      <button id="reknit" type="button">Связать обратно</button>
+      <div id="perch" aria-hidden="true"></div>
+      <div class="bot"><div class="top"><i class="ava" aria-hidden="true"></i><b><span id="botname"></span><small>бот в Telegram</small></b><div class="tabs"><button type="button" id="tab-booking" aria-pressed="true">Запись</button><button type="button" id="tab-shop" aria-pressed="false">Магазин</button></div></div>
+        <div id="chat" tabindex="0" role="log" aria-label="Чат с ботом"></div><div class="foot"><button type="button" id="again">Начать заново</button><span>вымышленный пример</span></div></div>
+      <canvas id="wire" aria-hidden="true"></canvas>
+    </div>
+    <div class="place" data-scene="hero"></div>
+    <button id="grip" type="button"><span id="hint">Потяните <span>за нитку</span></span></button>
+  </div>
+  <div class="pitch"><h1><span class="verb">Свяжу </span>бота, сайт и&nbsp;личный кабинет для&nbsp;вашего бизнеса</h1>
+    <div><p>Запись, продажи и заявки в Telegram.<br><b data-priced="hero">Срок от недели.</b></p><div class="row"><a class="btn" id="write" data-tg target="_blank" rel="noopener">Написать в Telegram</a><a class="btn alt" href="#services" data-priced="link">Услуги и работы</a></div></div></div>
+</div></div>
+<section id="services" data-pin="services" data-span=".94"><div class="w hold"><div class="price-list">
+  <h2 data-priced="head">Услуги</h2><p class="soft note">Цену и срок называю до начала работы, когда понятна задача.</p><ul class="svc" id="svc"></ul></div>
+  <div class="place" data-scene="services"></div></div></section>
+<section id="works"><div class="w"><h2>Работы</h2>
+  <article class="case demo"><div class="words"><h3>Бот записи для&nbsp;барбершопа</h3><p class="soft">Демонстрационный пример, барбершоп вымышленный. Бот настоящий, его можно нажимать.</p>
+      <dl class="facts"><div><dt>Что делает</dt><dd>Показывает только свободное время, записывает, отменяет и напоминает за два часа.</dd></div><div><dt>Что получаете вы</dt><dd>Каждая запись сразу приходит вам сообщением: кто, на что и когда.</dd></div></dl>
+      <a class="btn alt try" href="#hero" data-try="booking">Попробовать</a></div>
+    <div class="hang"><div class="line"><figure class="shot tg" data-chat="booking-client" aria-label="Клиент выбирает время стрижки в чате"></figure><figure class="shot tg" data-chat="booking-done" aria-label="Бот подтверждает запись"></figure><figure class="shot tg" data-chat="booking-owner" aria-label="Владелец получает сообщения о новых записях"></figure></div></div></article>
+  <article class="case demo"><div class="words"><h3>Бот-магазин для&nbsp;кофейни</h3><p class="soft">Демонстрационный пример, кофейня вымышленная. Оплата в&nbsp;нём учебная.</p>
+      <dl class="facts"><div><dt>Что делает</dt><dd>Показывает товары, собирает корзину, спрашивает доставку и выставляет счёт. Сам следит за остатком.</dd></div><div><dt>Что получаете вы</dt><dd>Оплаченный заказ с составом, доставкой и суммой.</dd></div></dl>
+      <a class="btn alt try" href="#hero" data-try="shop">Попробовать</a></div>
+    <div class="hang"><div class="line"><figure class="shot tg" data-chat="shop-client" aria-label="Клиент выбирает кофе в чате"></figure><figure class="shot tg" data-chat="shop-pay" aria-label="Корзина и счёт на оплату"></figure><figure class="shot tg" data-chat="shop-owner" aria-label="Владелец получает сообщение об оплаченном заказе"></figure></div></div></article>
+  <article class="case"><div class="cap"><h3>Ennica MC, сайт игрового сообщества</h3><a href="https://ennica.ru" target="_blank" rel="noopener">ennica.ru</a></div>
+    <div class="hang"><div class="line"><figure class="shot wide"><picture><source media="(max-width:700px)" srcset="robot/img/ennica-m.webp" width="620" height="744"><img src="img/ennica.jpg" width="1440" height="900" alt="Главная страница Ennica MC" loading="lazy"></picture></figure><figure class="shot only-m"><img src="robot/img/ennica-wiki-m.webp" width="620" height="744" alt="Вики с трёхмерными предметами" loading="lazy"></figure></div></div>
+    <div class="hang pair not-m"><div class="line"><figure class="shot"><img src="img/ennica-wiki.jpg" width="1440" height="900" alt="Вики с трёхмерными предметами" loading="lazy"></figure><figure class="shot"><img src="img/ennica-community.jpg" width="1440" height="900" alt="Раздел сообщества" loading="lazy"></figure></div></div>
+    <dl class="facts"><div><dt>Задача</dt><dd>Собрать жизнь игрового сервера в одном месте: игроки, города, события, заявки и правила.</dd></div>
+      <div><dt>Моя роль</dt><dd>Разработка и дизайн. Проект сделан командой из трёх человек.</dd></div>
+      <div><dt>На чём</dt><dd>React, TypeScript, трёхмерная графика, Go, PostgreSQL. Вход с кодом на почту, модерация, админка с правами.</dd></div></dl></article>
+  <article class="case"><div class="cap"><h3>Панель управления ботом</h3><span class="soft">Собственный проект, фрагмент экрана с учебными данными</span></div>
+    <div class="hang"><div class="line"><figure class="shot wide"><picture><source media="(max-width:700px)" srcset="robot/img/panel-m1.webp" width="386" height="148"><img src="robot/img/panel-status.webp" width="1168" height="266" alt="Экран состояния: бот работает 3 дня 5 часов без перезапуска" loading="lazy"></picture></figure><figure class="shot only-m"><img src="robot/img/panel-m2.webp" width="386" height="148" alt="Отклик 18 миллисекунд" loading="lazy"></figure></div></div>
+    <dl class="facts"><div><dt>Задача</dt><dd>Бот работает круглосуточно. Нужно видеть, что с ним происходит, и менять настройки без программиста.</dd></div>
+      <div><dt>Что сделано</dt><dd>Рассылка в Telegram, панель с живыми данными на трёх языках, вход по паролю, установка на телефон как приложения.</dd></div>
+      <div><dt>На чём</dt><dd>Node.js, Python, Next.js, TypeScript, PostgreSQL, Docker. Работает на своём сервере.</dd></div></dl></article>
+</div></section>
+<!-- Кто делает: блок появится, когда в site.js будет SITE.person = {name, photo, about, pay, reply}. Без настоящих данных он скрыт. -->
+<section id="who" hidden></section>
+<section id="process"><div class="w"><h2>Как проходит работа</h2></div>
+  <div class="w walk"><div class="place" data-scene="process"></div><ol class="steps">
+  <li><h3>Задача</h3><p>Разбираем, что вы делаете вручную. Вы получаете список функций, цену и срок.</p></li>
+  <li><h3>Первая версия</h3><p>После оплаты половины показываю бота, которого уже можно нажимать.</p></li>
+  <li><h3>Правки</h3><p>Вы проверяете его с сотрудниками, я исправляю тексты и шаги.</p></li>
+  <li><h3>Запуск</h3><p>Вторая половина оплаты, передача кода и доступов. Месяц исправляю ошибки бесплатно.</p></li></ol></div></section>
+<section id="faq"><div class="w qa"><h2>Вопросы</h2><div><details open><summary>Кому принадлежат бот и код?</summary><p>Вам. Бот создаётся на ваш аккаунт Telegram, код и доступы к серверу передаю после оплаты.</p></details>
+  <details><summary>Куда приходят деньги клиентов?</summary><p>Сразу вам, через платёжный сервис, который вы подключаете на себя. Цифровые товары внутри Telegram продаются за его звёзды, такое правило у самого Telegram.</p></details>
+  <details><summary>Что платить каждый месяц?</summary><p>Сервер: для небольшого бота это обычно несколько сотен рублей в месяц. Платёжный сервис берёт процент с оплат.</p></details>
+  <details><summary>Можно ли потом что-то добавить?</summary><p>Да. Цену и срок доработки называю заранее.</p></details></div></div></section>
+<section id="contact"><div class="w intro"><h2>Расскажите о своём деле</h2><p class="soft">Впишите название, и робот вывяжет его на полотне. Затем откроется Telegram с готовым текстом, останется нажать «Отправить».</p></div>
+  <form id="brief"><div id="sticky"><div class="place" data-scene="contact"></div><div id="tag" aria-hidden="true"><span></span><canvas></canvas></div></div>
+    <div class="w"><div class="name"><label for="biz">Название вашего дела</label><input id="biz" type="text" maxlength="22" autocomplete="organization" enterkeyhint="done" placeholder="Например: Салон Лён"></div>
+    <div class="rest"><fieldset><legend>Что нужно</legend><div class="ch" id="kinds"></div></fieldset>
+      <div><label for="about">О задаче</label><textarea id="about" placeholder="3 мастера, запись сейчас ведём в переписке"></textarea></div></div>
+    <div class="out"><div class="row"><a class="btn" id="go" target="_blank" rel="noopener">Открыть в Telegram</a><button class="btn alt" type="button" id="copy">Скопировать текст</button></div>
+      <a class="nick" data-tg target="_blank" rel="noopener">@shedy000</a><p id="said" role="status">Сайт ничего не сохраняет и не отправляет сам.</p></div></div></form></section>
+</main>
+<footer><div class="w"><span>shedy000, Telegram-боты и сайты</span><a href="#hero">Наверх</a></div></footer>
+<script src="site.js"></script><script src="bots/booking.js"></script><script src="bots/shop.js"></script><script src="robot/page.js"></script>
+</body></html>
