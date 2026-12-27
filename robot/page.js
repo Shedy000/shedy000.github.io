@@ -45,11 +45,13 @@ all("[data-try]").forEach(a=>a.onclick=e=>{e.preventDefault();if(bot!==a.dataset
   "shop-client":["shop",[list,beans],"В корзину","Клиент выбирает кофе"],"shop-pay":["shop",[cart,bill],"Оформить","Бот считает и берёт оплату"],"shop-owner":["shop",[say(next.admin[0]),say(paid.admin[0])],"","Это приходит вам"]};
  all("[data-chat]").forEach(f=>{const[b,ms,on,cap]=SETS[f.dataset.chat],top=el("div","top"),n=el("b"),chat=el("div","talk"),scr=el("div","screen");f.dataset.bot=b;const ava=el("i","ava");n.append(el("span","",BOTS[b].SHOP.name),el("small","","бот в Telegram"));top.append(ava,n);
   ms.forEach((m,i)=>chat.append(message(m,x=>{const q=el("span","key"+(x.t===on||x.t.startsWith("Оплатить")||i===0&&ms.length>1&&b==="booking"&&on==="13:00"&&x.d===`day|0|${day(1)}`||x.t.startsWith("Эфиопия")&&m===list?" on":""),x.t);return q})));
-  scr.append(top,chat);scr.setAttribute("aria-hidden","true");f.setAttribute("role","img");f.append(scr,el("figcaption","",cap))})}
+  scr.append(top,chat);scr.setAttribute("aria-hidden","true");f.setAttribute("role","img");f.append(scr,el("figcaption","",cap));
+  // a tap on a button in the picture opens the same bot for real
+  f.onclick=e=>{if(e.target.closest(".key"))f.closest(".case").querySelector("[data-try]").click()}})}
 
 /* ---------- who does the work: only with real facts from site.js ---------- */
-if(typeof SITE.person==="object"){const P=SITE.person,w=el("div","w me"),t=el("div");if(P.photo){const i=el("img");i.src=P.photo;i.alt=P.name;i.loading="lazy";w.append(i)}t.append(el("h2","",P.name),el("p","",P.about));w.append(t);
- const f=el("dl","facts w");for(const[a,b]of P.facts||[]){const d=el("div");d.append(el("dt","",a),el("dd","",b));f.append(d)}$("who").append(w,f);$("who").hidden=false}
+if(typeof SITE.person==="object"){const P=SITE.person,w=el("div","w me"),t=el("div");if(P.photo){const i=el("img");i.src=P.photo;i.alt=P.name;i.loading="lazy";w.append(i)}t.append(el("h2","",P.name),el("p","",P.about));w.append(t);$("who").append(w);
+ if(P.facts?.length){const f=el("dl","facts w");for(const[a,b]of P.facts){const d=el("div");d.append(el("dt","",a),el("dd","",b));f.append(d)}$("who").append(f)}$("who").hidden=false}
 
 /* ---------- services ---------- */
 const NS="http://www.w3.org/2000/svg",arrow=()=>{const s=document.createElementNS(NS,"svg"),p=document.createElementNS(NS,"path");s.setAttribute("viewBox","0 0 16 16");s.setAttribute("aria-hidden","true");p.setAttribute("d","M1 8h13M8.5 2.5 14 8l-5.5 5.5");for(const[k,v]of[["fill","none"],["stroke","currentColor"],["stroke-width","2"],["stroke-linecap","round"],["stroke-linejoin","round"]])p.setAttribute(k,v);s.append(p);return s};
@@ -70,7 +72,9 @@ const base="https://t.me/"+encodeURIComponent(SITE.telegram),text=()=>{const k=d
 const upd=()=>{$("go").href=base+"?text="+encodeURIComponent(text())};$("brief").addEventListener("input",upd);$("brief").addEventListener("change",upd);$("brief").addEventListener("submit",e=>{e.preventDefault();$("biz").blur()});upd();
 all("[data-tg]").forEach(a=>{a.href=base});
 $("biz").addEventListener("input",()=>{bus.emit("name",{text:$("biz").value.trim()});tag()});
-const typing=on=>{const y=$("biz").getBoundingClientRect().top;root.classList.toggle("typing",on);const d=$("biz").getBoundingClientRect().top-y;if(Math.abs(d)>1)scrollBy({top:d,behavior:"instant"});stage?.refit("contact");bus.emit("name:focus",{on});bars()};$("biz").addEventListener("focus",()=>typing(true));$("biz").addEventListener("blur",()=>typing(false));
+const typing=on=>{const y=$("biz").getBoundingClientRect().top;root.classList.toggle("typing",on);const d=$("biz").getBoundingClientRect().top-y;if(Math.abs(d)>1)scrollBy({top:d,behavior:"instant"});
+  // reached with Tab: the jump above has stopped the browser on its way to the field
+  const r=$("biz").getBoundingClientRect();if(on&&Math.abs(d)>1&&(r.top<0||r.bottom>innerHeight))$("biz").scrollIntoView({block:"center",behavior:"instant"});stage?.refit("contact");bus.emit("name:focus",{on});bars()};$("biz").addEventListener("focus",()=>typing(true));$("biz").addEventListener("blur",()=>typing(false));
 $("copy").onclick=async()=>{try{await navigator.clipboard.writeText(text());$("said").textContent="Текст скопирован. Вставьте его в чат с @"+SITE.telegram+"."}catch{$("said").textContent="Скопировать не получилось. Напишите в Telegram: @"+SITE.telegram+"."}};
 // the page cannot know whether the message was sent, so it only says what is left to do
 let away=0;$("go").addEventListener("click",()=>{away=1;bus.emit("sent")});const left=()=>{if(away===1)away=2},back=()=>{if(away!==2||document.hidden)return;away=0;$("said").textContent="Текст открыт в Telegram. Осталось нажать «Отправить».";bus.emit("back")};
@@ -84,6 +88,37 @@ function yarn(cv,f,n,thick=13){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!
   const s=thick/32,H=48*s,step=2.5;let[px,py]=f(0),d=0,left=0;for(let i=1;i<=n;i++){const[x,y]=f(i/n),l=Math.hypot(x-px,y-py);left+=l;if(left<step&&i<n)continue;const a=Math.atan2(y-py,x-px),sw=(left+.7)/s,sx=(d/s)%480;g.setTransform(k*Math.cos(a),k*Math.sin(a),-k*Math.sin(a),k*Math.cos(a),px*k,py*k);
    const one=Math.min(sw,480-sx);g.drawImage(wool,sx,0,one,48,0,-H/2,one*s,H);if(one<sw)g.drawImage(wool,0,0,sw-one,48,one*s,-H/2,(sw-one)*s,H);d+=left;left=0;px=x;py=y}}
 const smooth=(P,x)=>{let i=0;while(i<P.length-2&&x>P[i+1][0])i++;const[a,A]=P[i],[b,B]=P[i+1],t=clamp((x-a)/(b-a),0,1);return A+(B-A)*(t*t*(3-2*t))};
+
+/* works: cases */
+// a recording plays only while it is looked at; the person's own pause always wins. The file is chosen by the width of the window and is asked for only when the window comes near
+{const phone=matchMedia("(max-width:700px)"),thrifty=navigator.connection?.saveData===true;
+ const film=(box,tick,place)=>{const v=box.querySelector("video"),b=box.querySelector(".hold-it"),name=b.getAttribute("aria-label");let seen=false,held=calm||thrifty,url="",want=null,raf=0,open=true;
+  const file=()=>phone.matches?v.dataset.phone||"":v.dataset.wide,ready=()=>{const f=file();if(f===url)return!!f;url=f;v.classList.remove("on");if(f){v.muted=true;v.src=f}else{v.removeAttribute("src");v.load()}return!!f};
+  const face=()=>{const on=!v.paused;b.classList.toggle("playing",on);b.setAttribute("aria-label",on?name:"Включить");b.classList.toggle("off",!open)};
+  const run=()=>{cancelAnimationFrame(raf);if(v.readyState)tick?.(v);if(!v.paused)raf=requestAnimationFrame(run)};
+  const go=()=>{if(seen&&open&&!held&&!document.hidden&&ready()){if(v.paused)v.play().catch(()=>{face()})}else v.pause()};
+  const seek=t=>{if(!ready())return;if(v.readyState){v.currentTime=t}else{want=t;v.preload="auto";if(v.networkState!==2)v.load()}tick?.(v,t)};
+  v.addEventListener("loadedmetadata",()=>{if(want!=null){v.currentTime=want;want=null}});for(const n of["playing","seeked"])v.addEventListener(n,()=>v.classList.add("on"));
+  v.addEventListener("play",()=>{face();run()});v.addEventListener("pause",()=>{face();run()});v.addEventListener("seeked",()=>tick?.(v));
+  b.hidden=false;b.onclick=()=>{held=!v.paused;seen=true;go()};
+  new IntersectionObserver(es=>{const e=es.at(-1);seen=e.isIntersecting&&e.intersectionRatio>=.3;go()},{threshold:[0,.3,.6]}).observe(box.querySelector(".view"));
+  document.addEventListener("visibilitychange",go);face();
+  // the phone was turned: the other file goes on from the same chapter, and where there is no file the still picture comes back
+  phone.addEventListener("change",()=>{if(url){const at=place?.();if(ready()&&at)seek(at)}go()});
+  return{seek,moving:()=>!held,show(on){open=on;face();go()}}};
+ // Ennica: the list beside the window goes along with the recording, a tap on a line jumps there
+ const play=$("play"),items=all("#ennica .guide li button"),now=play.querySelector(".now"),bar=play.querySelector(".run");let cur=-1;const from=b=>+(phone.matches?b.dataset.m:b.dataset.d);
+ // on a phone the chapters are a row inside the window; the lit one slides into sight unless a finger has just moved the row
+ const list=document.querySelector("#ennica .guide ol"),guide=list.parentNode;let touched=-1e9;list.addEventListener("pointerdown",()=>touched=performance.now());
+ const reveal=(now)=>{if(!phone.matches||cur<0||!now&&performance.now()-touched<4000)return;const b=items[cur].parentNode;list.scrollTo({left:b.offsetLeft-(list.clientWidth-b.offsetWidth)/2,behavior:calm||now?"auto":"smooth"})};
+ const settle=()=>{phone.matches?play.querySelector(".view").before(list):guide.prepend(list);reveal(true)};list.hidden=false;settle();phone.addEventListener("change",settle);
+ const follow=(v,at)=>{const t=at??v.currentTime,end=v.duration||(phone.matches?40.2:37.6);let i=0;items.forEach((b,n)=>{if(t>=from(b)-.05)i=n});
+  if(i!==cur){items[cur]?.removeAttribute("aria-current");items[cur]?.style.removeProperty("--p");cur=i;items[i].setAttribute("aria-current","true");now.textContent=items[i].firstElementChild.textContent;reveal()}
+  const a=from(items[i]),z=i+1<items.length?from(items[i+1]):end;items[i].style.setProperty("--p",clamp((t-a)/(z-a),.04,1).toFixed(3));bar.style.transform=`scaleX(${clamp(t/end,0,1).toFixed(4)})`};
+ const trip=film(play,follow,()=>cur>0?from(items[cur]):0);items.forEach(b=>b.onclick=()=>{touched=-1e9;trip.seek(from(b)+(trip.moving()?0:1.6));const r=play.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight+r.height*.4)play.scrollIntoView({block:"start",behavior:calm?"auto":"smooth"})});follow(play.querySelector("video"),0);
+ // Godfather: the screens of the panel
+ const panel=$("panel");panel.querySelector(".pick").hidden=false;const turn=film(panel),keys=all("[data-tab]",panel);keys.forEach(k=>k.onclick=()=>{const n=k.dataset.tab;keys.forEach(o=>o.setAttribute("aria-pressed",o===k));all("[data-pane]",panel).forEach(p=>p.classList.toggle("on",p.dataset.pane===n));turn.show(n==="home")})}
+/* end of works: cases */
 
 /* ---------- works: a washing line ---------- */
 const shots=all(".shot").map(f=>{f.prepend(el("i","peg"),el("i","peg"));return{f,a:0,v:0,k:1,lim:f.classList.contains("wide")?1.2:2.2}});
@@ -108,9 +143,19 @@ const kick=()=>{if(swing&&near.size&&!swinging){swinging=true;st=performance.now
 all("details").forEach(d=>{const s=d.firstElementChild;let a;s.onclick=e=>{if(calm)return;e.preventDefault();const from=d.offsetHeight;a?.cancel();const open=!d.open||d.classList.contains("closing");d.classList.toggle("closing",!open);if(open)d.open=true;const to=open?d.scrollHeight+1:s.offsetHeight+1;d.style.overflow="hidden";
   a=d.animate([{height:from+"px"},{height:to+"px"}],{duration:200,easing:"cubic-bezier(.2,.8,.2,1)"});a.onfinish=()=>{if(!open)d.open=false;d.classList.remove("closing");d.style.overflow=""}}});
 
-/* ---------- the fixed bar ---------- */
-const seen={write:true,go:false},bar=$("bar");const bars=()=>{const on=!seen.write&&!seen.go&&!has("typing");bar.classList.toggle("on",on);bar.inert=!on};
-{const io=new IntersectionObserver(es=>{for(const e of es)seen[e.target.id]=e.isIntersecting||(e.target.id==="write"&&e.boundingClientRect.top>0);bars()});io.observe($("write"));io.observe($("go"))}
+/* ---------- the header: its button is quiet while a bigger one is in sight; header.js does the yarn ---------- */
+const seen={write:true,go:false},bar=$("bar");const bars=()=>{bar.classList.toggle("quiet",seen.write||seen.go);bar.inert=has("typing")&&innerWidth<=700};
+{const io=new IntersectionObserver(es=>{for(const e of es)seen[e.target.id]=e.isIntersecting||(e.target.id==="write"&&e.boundingClientRect.top>60);bars()},{rootMargin:"-60px 0px 0px"}); // 60: what lies under the header is not in sight
+ io.observe($("write"));io.observe($("go"))}
+
+// the menu on a phone, and the care label under the logo: hover and focus show it by css, a tap at the very top shows it for a while
+{const toc=$("toc"),logo=bar.querySelector(".logo"),is=()=>bar.classList.contains("open");let from=0,t=0;const menu=on=>{if(on===is())return;toc.setAttribute("aria-expanded",on);bar.classList.toggle("open",on);from=scrollY},care=on=>{clearTimeout(t);bar.classList.toggle("care",on);if(on)t=setTimeout(care,3500,false)};
+ toc.onclick=()=>menu(!is());$("nav").addEventListener("click",e=>{if(e.target.closest("a"))menu(false)});
+ logo.addEventListener("click",e=>{menu(false);if(matchMedia("(hover:hover)").matches||scrollY>8)return;e.preventDefault();care(!bar.classList.contains("care"))});
+ addEventListener("pointerdown",e=>{if(!bar.contains(e.target))menu(false);if(!logo.contains(e.target))care(false)},{passive:true});
+ addEventListener("keydown",e=>{if(e.key==="Escape"){care(false);if(is()){menu(false);toc.focus()}}});
+ bar.addEventListener("focusout",e=>{if(e.relatedTarget&&!bar.contains(e.relatedTarget))menu(false)});
+ addEventListener("scroll",()=>{if(is()&&Math.abs(scrollY-from)>60)menu(false);if(scrollY>8&&bar.classList.contains("care"))care(false)},{passive:true})}
 
 /* ---------- the cloth over the bot ---------- */
 let covered=false,f=null;const under=$("under");
@@ -143,8 +188,12 @@ const redraw=()=>{lines();wires();rope();tag();tagline()};
 
 /* ---------- frame ---------- */
 let queued=false;const spy=()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;service()})};
-addEventListener("scroll",()=>{spy();kick()},{passive:true});
-let lastW=innerWidth;addEventListener("resize",()=>{spy();if(innerWidth===lastW)return;lastW=innerWidth;turn();redraw()});
+addEventListener("scroll",()=>{spy();kick();clearTimeout(noted);noted=setTimeout(note,120)},{passive:true});
+let lastW=innerWidth,noted=0,spot=null;addEventListener("resize",()=>{spy();if(innerWidth===lastW)return;lastW=innerWidth;turn();redraw();requestAnimationFrame(keep)});
+// the phone was turned: what was in the middle of the screen, and which part of it, stays in the middle
+const mid=()=>(innerHeight+bar.offsetHeight)/2,blocks=all("section:not([hidden]),.case,.win,.svc li,.steps li");
+function note(){if(innerWidth!==lastW)return;const m=mid();spot=null;for(const e of blocks){const r=e.getBoundingClientRect();if(r.top<=m&&r.bottom>m)spot={e,k:(m-r.top)/r.height}}}
+function keep(){if(!spot)return;const r=spot.e.getBoundingClientRect();if(r.height)scrollBy({top:r.top+spot.k*r.height-mid(),behavior:"instant"})}
 wool.decode().catch(()=>{}).then(redraw);document.fonts.ready.then(redraw);spy();
 
 /* ---------- start the knitted part; whatever fails, the page is already complete ---------- */
