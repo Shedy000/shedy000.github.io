@@ -112,7 +112,7 @@ const smooth=(P,x)=>{let i=0;while(i<P.length-2&&x>P[i+1][0])i++;const[a,A]=P[i]
  const list=document.querySelector("#ennica .guide ol"),guide=list.parentNode;let touched=-1e9;list.addEventListener("pointerdown",()=>touched=performance.now());
  const reveal=(now)=>{if(!phone.matches||cur<0||!now&&performance.now()-touched<4000)return;const b=items[cur].parentNode;list.scrollTo({left:b.offsetLeft-(list.clientWidth-b.offsetWidth)/2,behavior:calm||now?"auto":"smooth"})};
  const settle=()=>{phone.matches?play.querySelector(".view").before(list):guide.prepend(list);reveal(true)};list.hidden=false;settle();phone.addEventListener("change",settle);
- const follow=(v,at)=>{const t=at??v.currentTime,end=v.duration||(phone.matches?40.2:37.6);let i=0;items.forEach((b,n)=>{if(t>=from(b)-.05)i=n});
+ const follow=(v,at)=>{const t=at??v.currentTime,end=v.duration||(phone.matches?44:45.8);let i=0;items.forEach((b,n)=>{if(t>=from(b)-.05)i=n});
   if(i!==cur){items[cur]?.removeAttribute("aria-current");items[cur]?.style.removeProperty("--p");cur=i;items[i].setAttribute("aria-current","true");now.textContent=items[i].firstElementChild.textContent;reveal()}
   const a=from(items[i]),z=i+1<items.length?from(items[i+1]):end;items[i].style.setProperty("--p",clamp((t-a)/(z-a),.04,1).toFixed(3));bar.style.transform=`scaleX(${clamp(t/end,0,1).toFixed(4)})`};
  const trip=film(play,follow,()=>cur>0?from(items[cur]):0);items.forEach(b=>b.onclick=()=>{touched=-1e9;trip.seek(from(b)+(trip.moving()?0:1.6));const r=play.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight+r.height*.4)play.scrollIntoView({block:"start",behavior:calm?"auto":"smooth"})});follow(play.querySelector("video"),0);
