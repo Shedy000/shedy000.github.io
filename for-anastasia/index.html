@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1b1029">
+  <title>Для Анастасии</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='%23ff7aa2' d='M12 20.3s-7.6-4.5-9.3-9.3C1.5 7.5 3.8 4.4 7.1 4.4c2 0 3.7 1.1 4.9 2.8 1.2-1.7 2.9-2.8 4.9-2.8 3.3 0 5.6 3.1 4.4 6.6-1.7 4.8-9.3 9.3-9.3 9.3z'/></svg>">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <canvas id="sky" aria-hidden="true"></canvas>
+
+  <header id="topbar" class="topbar hidden">
+    <button class="icon-btn" id="btn-home" aria-label="На главную">
+      <svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5M6 10v9h4.5v-5h3v5H18v-9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="topbar-title" id="topbar-title">Для тебя</div>
+    <button class="icon-btn" id="btn-music" aria-label="Музыка">
+      <svg viewBox="0 0 24 24"><path d="M9 18V6l11-2v12" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="2.5" fill="currentColor"/><circle cx="17.5" cy="16" r="2.5" fill="currentColor"/></svg>
+    </button>
+  </header>
+
+  <main id="app">
+    <!-- ЗАСТАВКА -->
+    <section class="screen" id="screen-intro">
+      <div class="intro-load" id="intro-load">
+        <div class="load-label" id="load-label">Загружаю любовь…</div>
+        <div class="load-bar"><div class="load-fill" id="load-fill"></div><div class="load-cat" id="load-cat"></div></div>
+        <div class="load-pct" id="load-pct">0%</div>
+        <div class="load-note" id="load-note"></div>
+      </div>
+      <div class="intro-hello hidden" id="intro-hello">
+        <div class="intro-cat" id="intro-cat"></div>
+        <p class="eyebrow fade-up" style="--d:.1s">Этот сайт сделан для одного человека</p>
+        <h1 class="hello-name fade-up" style="--d:.35s"><span data-name-full>Анастасия</span></h1>
+        <p class="hello-sub fade-up" style="--d:.7s">Здесь одна игра, один очень важный кот, одно признание и <b>1000 причин</b>.</p>
+        <button class="btn btn-primary btn-big fade-up" style="--d:1.05s" id="btn-open">Открыть <i data-ico="letter"></i></button>
+        <p class="hint fade-up" style="--d:1.4s"><i data-ico="sound"></i> Лучше со звуком</p>
+      </div>
+    </section>
+
+    <!-- ГЛАВНАЯ -->
+    <section class="screen" id="screen-home">
+      <div class="wrap">
+        <div class="home-hero">
+          <div class="home-cat" id="home-cat" role="button" aria-label="Кот Барсик"></div>
+          <div class="bubble" id="home-bubble">Мяу! Я Барсик. Меня можно тыкать.</div>
+        </div>
+        <p class="eyebrow" id="greet">Привет</p>
+        <h1 class="home-title"><span data-name>Настя</span>, это всё — тебе</h1>
+        <p class="together hidden" id="together"></p>
+
+        <div class="tiles">
+          <button class="tile tile-game" data-go="game">
+            <span class="tile-ico"><i data-ico="gamepad"></i></span>
+            <span class="tile-body">
+              <span class="tile-t">Котоквест</span>
+              <span class="tile-s" id="tile-game-s">6 уровней. Кот будет мешать.</span>
+              <span class="tile-progress"><i id="tile-game-bar"></i></span>
+            </span>
+          </button>
+          <button class="tile tile-reasons" data-go="reasons">
+            <span class="tile-ico"><i data-ico="heartFill"></i></span>
+            <span class="tile-body">
+              <span class="tile-t">1000 причин</span>
+              <span class="tile-s" id="tile-reasons-s">почему я тебя люблю</span>
+              <span class="tile-progress"><i id="tile-reasons-bar"></i></span>
+            </span>
+          </button>
+          <button class="tile tile-letter" data-go="letter" id="tile-letter">
+            <span class="tile-ico" id="tile-letter-ico"><i data-ico="lock"></i></span>
+            <span class="tile-body">
+              <span class="tile-t">Письмо</span>
+              <span class="tile-s" id="tile-letter-s">откроется после игры</span>
+            </span>
+          </button>
+        </div>
+
+        <div class="daily card">
+          <div class="daily-head"><span>Причина дня</span><span class="daily-num" id="daily-num"></span></div>
+          <p class="daily-text" id="daily-text"></p>
+        </div>
+
+        <p class="whisper" id="whisper"></p>
+      </div>
+    </section>
+
+    <!-- ИГРА -->
+    <section class="screen" id="screen-game">
+      <div class="game-hud">
+        <div class="lvl-dots" id="lvl-dots"></div>
+      </div>
+      <div class="stage" id="stage"></div>
+    </section>
+
+    <!-- ФИНАЛ -->
+    <section class="screen screen-dark" id="screen-finale">
+      <canvas id="heart-canvas"></canvas>
+      <div class="finale-text" id="finale-text"></div>
+      <div class="finale-reason hidden" id="finale-reason"></div>
+      <div class="finale-end hidden" id="finale-end">
+        <h2 class="finale-love">Я люблю тебя, <span data-name>Настя</span>.</h2>
+        <p class="finale-sub">И мне не нужна тысяча причин, чтобы любить тебя.<br>Но я всё равно их нашёл — для тебя.</p>
+        <div class="finale-btns">
+          <button class="btn btn-primary" data-go="reasons">Читать все 1000 <i data-ico="heartFill"></i></button>
+          <button class="btn btn-ghost" data-go="letter">Письмо <i data-ico="letter"></i></button>
+        </div>
+      </div>
+      <button class="skip" id="finale-skip">нажми, чтобы ускорить</button>
+    </section>
+
+    <!-- 1000 ПРИЧИН -->
+    <section class="screen" id="screen-reasons">
+      <div class="wrap wrap-wide">
+        <div class="r-hero">
+          <p class="eyebrow">почему я тебя люблю</p>
+          <h1 class="r-count"><span id="r-count">0</span><small>причин</small></h1>
+        </div>
+
+        <div class="random-zone">
+          <div class="rcard" id="rcard">
+            <div class="rcard-inner" id="rcard-inner">
+              <div class="rcard-face">
+                <div class="rcard-top"><span class="rcard-num" id="rcard-num">№ 1</span><span class="rcard-cat" id="rcard-cat"></span></div>
+                <p class="rcard-text" id="rcard-text"></p>
+                <div class="rcard-paw"><i data-ico="paw"></i></div>
+              </div>
+            </div>
+          </div>
+          <div class="random-btns">
+            <button class="btn btn-primary" id="btn-random">Ещё причина <i data-ico="dice"></i></button>
+            <button class="btn btn-ghost btn-heart" id="btn-rfav" aria-label="В избранное"><i data-ico="heart"></i></button>
+          </div>
+        </div>
+
+        <div class="r-tools" id="r-tools">
+          <div class="search">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <input id="r-search" type="search" placeholder="Найти причину… например, «улыбка»" autocomplete="off">
+          </div>
+          <div class="chips" id="chips"></div>
+          <div class="r-progress"><div class="r-progress-bar"><i id="r-read-bar"></i></div><span id="r-read-label">Прочитано 0 из 1000</span></div>
+        </div>
+
+        <div class="r-list" id="r-list"></div>
+        <div class="r-empty hidden" id="r-empty">
+          <div class="r-empty-cat" id="r-empty-cat"></div>
+          <p>Кот искал везде, но такой причины нет.<br>Значит, придётся придумать новую <i data-ico="cat" class="ico-inline"></i></p>
+        </div>
+        <div id="r-sentinel"></div>
+      </div>
+      <button class="to-top" id="to-top" aria-label="Наверх"><i data-ico="up"></i></button>
+    </section>
+
+    <!-- ПИСЬМО -->
+    <section class="screen" id="screen-letter">
+      <div class="wrap">
+        <div class="envelope" id="envelope">
+          <div class="env-back"></div>
+          <div class="env-paper" id="env-paper"></div>
+          <div class="env-front"></div>
+          <div class="env-flap"></div>
+          <div class="env-seal"><i data-ico="heartFill"></i></div>
+        </div>
+        <p class="hint" id="env-hint">Нажми на конверт</p>
+        <article class="letter hidden" id="letter"></article>
+      </div>
+    </section>
+  </main>
+
+  <div id="modal-root"></div>
+  <div id="toast-root"></div>
+  <div id="fx-root" aria-hidden="true"></div>
+
+  <script src="message.js"></script>
+  <script src="js/icons.js"></script>
+  <script src="js/data-reasons.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/finale.js"></script>
+  <script src="js/reasons.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
