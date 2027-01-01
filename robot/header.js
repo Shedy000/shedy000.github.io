@@ -2,13 +2,15 @@
 // Works on its own: without this file the header is links over a grey thread (style.css) and the phone menu still opens (page.js). No WebGL, one small canvas, sleeps when nothing moves.
 {
 const $=i=>document.getElementById(i),root=document.documentElement,bar=$("bar"),nav=$("nav"),toc=$("toc"),lane=$("lane"),clew=$("clew"),cv=lane.querySelector("canvas"),g=cv.getContext("2d"),btn=bar.querySelector(".btn"),logo=bar.querySelector(".logo");
-const calm=matchMedia("(prefers-reduced-motion:reduce)").matches,clamp=(x,a,b)=>x<a?a:x>b?b:x,ease=t=>t*t*(3-2*t);
+const say=LANG.t,calm=matchMedia("(prefers-reduced-motion:reduce)").matches,clamp=(x,a,b)=>x<a?a:x>b?b:x,ease=t=>t*t*(3-2*t);
 const pic=n=>{const i=new Image();i.src="robot/img/"+n+".webp";return i},lime=pic("yarn-lime"),grey=pic("yarn-grey"),balls=pic("ball"),FR=96;
 
 /* ---------- letters: the ball lifts the words it rolls under ---------- */
 const words=[]; // {w: wide or phone only, L:[{e,x,k}]}
 const split=(e,when)=>{const L=[...e.textContent].map(c=>{const i=document.createElement("i");i.className="l";i.textContent=c;return{e:i,x:0,k:0}});e.replaceChildren(...L.map(l=>l.e));const w={e,L,when};words.push(w);return w};
-const ask=nav.querySelector('a[href="#faq"]'),links=[...nav.querySelectorAll("a")].filter(a=>a!==ask).map(a=>{const b=document.createElement("b"),t=a.textContent;a.setAttribute("aria-label",t);b.textContent=t;b.setAttribute("aria-hidden","true");a.replaceChildren(b);split(b,"wide");return{a,t,s:document.querySelector(a.getAttribute("href")),lime:0,hit:0,on:false,u:0}});
+const ask=nav.querySelector('a[href="#faq"]'),links=[...nav.querySelectorAll("a")].filter(a=>a!==ask).map(a=>({a,t:"",key:a.dataset.t,s:document.querySelector(a.getAttribute("href")),lime:0,hit:0,on:false,u:0}));
+// i18n/lang.js writes plain words into the links, each time they are taken apart anew
+const spell=()=>{words.length=0;for(const l of links){const b=document.createElement("b");l.t=l.a.textContent;l.a.setAttribute("aria-label",l.t);b.textContent=l.t;b.setAttribute("aria-hidden","true");l.a.replaceChildren(b);split(b,"wide")}};spell();
 
 /* ---------- where things are ---------- */
 let W=0,H=0,K=1,F=0,R=21,T=8,wide=true,B=null,stops=[],strip={},x0=0,xe=0,max=1;
@@ -80,10 +82,10 @@ function lift(bx,top,r){for(const o of words){if(!o.on)continue;const need=Math.
 
 /* ---------- which name is lit ---------- */
 // by the place on the page, not on the thread: a few px of thread are a whole screen in the long works. The questions have no link in the wide menu
-let lit=null;
+let lit=null;const SHORT=400; // below this width the button of the menu takes the shorter names
 function light(y){y+=innerHeight*.25;let i=0;stops.forEach((s,n)=>{if(n&&s.l&&y>=s.y)i=n});const inFaq=!wide&&i===3&&y>=faq.y,key=i+(inFaq?"f":"");if(key===lit)return;const first=lit===null;lit=key;
   stops.forEach((s,n)=>{if(!s.l)return;n===i&&!inFaq?s.l.a.setAttribute("aria-current","true"):s.l.a.removeAttribute("aria-current")});inFaq?ask.setAttribute("aria-current","true"):ask.removeAttribute("aria-current");
-  const t=inFaq?"Вопросы":i?stops[i].t:"Меню",e=toc.firstElementChild,m=W<400&&i===3&&!inFaq?"Процесс":t;if(e.textContent===m)return;e.textContent=m;toc.setAttribute("aria-label",m==="Меню"?m:m+", открыть меню");
+  const k=inFaq?"nav.faq":i?stops[i].l.key:"menu",e=toc.firstElementChild,m=say(W<SHORT&&(k==="nav.services"||k==="nav.process")?k+".short":k);if(e.textContent===m)return;e.textContent=m;toc.setAttribute("aria-label",k==="menu"?m:say("menu.open",{name:m}));
   if(!calm&&!first)e.animate([{transform:"translateY(9px)",opacity:0},{transform:"none",opacity:1}],{duration:200,easing:"cubic-bezier(.2,.8,.2,1)"})}
 
 /* ---------- frame ---------- */
@@ -92,7 +94,7 @@ let rockY=0;
 function tick(t){const dt=clamp((t-last)/1000,.001,.034);last=t;let y=scrollY,busy=false;
   // the ball is held: the page follows it. Let go: it runs on to the nearest name
   if(drag?.on||snap){const goal=drag?.on?toY(drag.x):snap.y;if(mine===null||Math.abs(mine-y)>3)mine=y;const d=goal-mine;mine=Math.abs(d)<.6?goal:mine+d*(1-Math.exp(-dt*(snap?7:11)));scrollTo({top:mine,behavior:"instant"});y=mine;if(snap&&mine===goal){snap=null;mine=null}}else mine=null;
-  const free=toX(y),end=free>=xe-1&&!drag?.on,tx=(drag?.on?drag.x:snap?snap.x:tie>.02?xe:free)+(rock>=0?15*Math.exp(-rock*2.6)*Math.sin(rock*9):0);light(drag?.on?toY(drag.x):y);
+  window.__tags?.roll(v);const free=toX(y),end=free>=xe-1&&!drag?.on,tx=(drag?.on?drag.x:snap?snap.x:tie>.02?xe:free)+(rock>=0?15*Math.exp(-rock*2.6)*Math.sin(rock*9):0);light(drag?.on?toY(drag.x):y);
   const k=drag?.on?900:150,c=drag?.on?56:snap?20:17,was=x;for(let i=0;i<2;i++){v+=((tx-x)*k-v*c)*dt/2;x+=v*dt/2}
   if(x>xe){x=xe;v*=-.25}a+=(x-was)/size(x);
   // a knot under the ball: a hop, higher when it is fast
@@ -128,6 +130,7 @@ for(const l of links){l.a.addEventListener("pointerenter",e=>{if(e.pointerType==
 toc.addEventListener("click",()=>pluck(x,2));
 
 /* ---------- start ---------- */
+document.addEventListener("lang",()=>{spell();again(true);document.fonts.ready.then(()=>again(true))});
 addEventListener("scroll",wake,{passive:true});
 const again=f=>{if(!live)return;const free=!running;knot=null;measure(f);if(free&&!calm&&x>0){x=tie===1?xe:toX(scrollY)}lit=null;wake()};
 let q=0;new ResizeObserver(()=>{clearTimeout(q);q=setTimeout(()=>again(false),60)}).observe(document.body);addEventListener("resize",()=>again(false));

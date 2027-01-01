@@ -5,9 +5,11 @@
 // World units are loops of the cloth: 1 wide, cloth.H tall, (0,0) is the middle of the picture. RS = his height in loops.
 import {createCloth} from '../cloth/cloth.js';
 import {fit,clean} from '../cloth/glyphs.js';
-const clamp=(x,a,b)=>x<a?a:x>b?b:x,mix=(a,b,t)=>a+(b-a)*t,sst=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)},PI=Math.PI,EMPTY='Ваше дело';
+const clamp=(x,a,b)=>x<a?a:x>b?b:x,mix=(a,b,t)=>a+(b-a)*t,sst=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)},PI=Math.PI;
+// what stands on the cloth while the field is empty
+const empty=()=>window.LANG?.t('tag')||'Ձեր գործը';let EMPTY=empty();
 
-export default async function(ctx,root){
+export default async function(ctx,root){EMPTY=empty();
  const{THREE,renderer,world,phone,bus}=ctx,V3=THREE.Vector3,scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(10,1,1,900),robot=world.robot,G=robot.group,field=document.getElementById('biz');
  const cloth=createCloth({THREE,renderer,phone,over:{breeze:false,yarn:false}});scene.add(cloth.group);
  const BT=.024,ball=world.ball({color:'lime',thickness:BT,radius:.17}),yarnA=world.rope({color:'lime',thickness:.2}),yarnB=world.rope({color:'lime',thickness:.2}),bow=world.rope({color:'lime',thickness:.3,segments:70}),knot=world.ball({color:'lime',thickness:.05,radius:.15});
@@ -69,6 +71,9 @@ export default async function(ctx,root){
  function*hello(){tieW=text?1:0;V=0;working=0;robot.play('hold',{side:'R'});robot.mood('happy');see('you');yw=0;for(let t=0;t<.25;t+=pd)yield;robot.play('wave',{side:'L',duration:1.6});for(let t=0;t<1.7;t+=pd){if(busy())return;yield}}
 
  let focusAt=-9,seen=-1e9,odd=0;
+ // another language: only the word of an empty field is ours to change, a name stays as it was typed. In sight he sews it, otherwise it is just there
+ document.addEventListener('lang',()=>{const e=empty();if(e===EMPTY)return;EMPTY=e;if(text||!w)return;if(ctx.calm){const s=window.__site?.stage;if(s)return s.refit('contact')}
+  const r=root.getBoundingClientRect(),on=r.bottom>0&&r.top<innerHeight&&!document.hidden;cloth.setText(EMPTY,{animate:!ctx.calm&&on&&performance.now()-seen<400,...opts(EMPTY)});snapped='';snap=!on});
  bus.on('name',e=>setName(e.text));bus.on('name:focus',e=>{focused=e.on!==false;if(focused){focusAt=time;greeted=true;if(own&&!air&&!busy()&&working===0)robot.play('nod')}});
  bus.on('sent',()=>{if(own)cue='sent';else tieW=text?1:0});bus.on('back',()=>{if(own)cue='back';tieW=text?1:0});
 
